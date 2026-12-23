@@ -8,7 +8,8 @@
   <dialog #editor class="editar-modal" [attr.aria-label]="'Editar arreglo '+repair().code" (cancel)="cancelar($event)" (keydown.escape)="$event.stopPropagation()">
     <form class="editar-panel" (ngSubmit)="guardar()" (click)="$event.stopPropagation()">
       <header><div><h3>Editar arreglo {{repair().code}}</h3><p>{{repair().clientName}}</p></div>
-        <button class="btn btn--ghost btn--icon" aria-label="Cerrar" type="button" [disabled]="guardando()" (click)="cerrar()">×</button></header>
+        <button class="modal__close" aria-label="Cerrar" type="button" [disabled]="guardando()" (click)="cerrar()"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+      <div class="editar-body">
       @if(cargando()){<p role="status">Cargando arreglo…</p>}
       @if(original(); as o){
         <label class="field"><span>Descripción del arreglo</span><textarea class="textarea" rows="4" name="descripcion" [(ngModel)]="descripcion" maxlength="12000" [disabled]="guardando()"></textarea></label>
@@ -23,6 +24,7 @@
         <p class="u-text-sm u-text-muted">Los abonos, el cliente y el estado del arreglo no se modifican.</p>
       }
       @if(error()){<p class="editar-error" role="alert">{{error()}}</p>}
+      </div>
       <footer><button type="button" class="btn btn--outline" [disabled]="guardando()" (click)="cerrar()">Cancelar</button>
        <button type="submit" class="btn btn--primary" [disabled]="!original()||guardando()||cargando()">{{guardando()?'Guardando…':'Guardar cambios'}}</button></footer>
     </form>
