@@ -11,7 +11,7 @@ export interface Role {
   permisos: string[];
   protegido: boolean;
 }
-interface Screen { clave: string; nombre: string; editable: boolean; }
+interface Screen { clave: string; nombre: string; editable: boolean; edicionEditable?: boolean; }
 
 @Component({
   selector: 'app-roles',
@@ -61,9 +61,16 @@ export class Roles implements OnInit {
     this.permissions.update(current => {
       const next = current.filter(p => !p.startsWith(key + ':'));
       if (level === 'ver' || level === 'gestionar') next.push(key + ':ver');
-      if (level === 'gestionar') next.push(key + ':gestionar');
+      if (level === 'gestionar') {
+        next.push(key + ':gestionar');
+        if(this.screens().some(p=>p.clave===key&&p.edicionEditable) && (!current.includes(key+':gestionar')||current.includes(key+':editar'))) next.push(key+':editar');
+      }
       return next;
     });
+  }
+  setEdicion(key:string,permitido:boolean):void {
+    if(!['arreglos','pedidos'].includes(key))return;
+    this.permissions.update(p=>[...p.filter(k=>k!==key+':editar'), ...(permitido&&p.includes(key+':gestionar')?[key+':editar']:[])]);
   }
   level(key: string): string {
     const p = this.permissions();

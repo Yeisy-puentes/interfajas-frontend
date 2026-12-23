@@ -1,6 +1,6 @@
+import { EditarArreglo } from '../../shared/components/editar-arreglo/editar-arreglo';
 import { preferenciaTamanoPagina } from '../../core/utils/tamano-pagina';
 import { Paginacion } from '../../core/models/paginacion.model';
-import { EditarPrecio } from '../../shared/components/editar-precio/editar-precio';
 import { inicialesCliente } from '../../core/utils/iniciales-cliente';
 import { HORA_ENTREGA_SUGERIDA, siguienteDiaHabil } from '../../core/utils/calendario-colombia';
 import { DateHolidaysDirective } from '../../shared/components/date-picker-dialog/date-holidays.directive';
@@ -97,7 +97,7 @@ import { MoneyInput } from '../../shared/forms/money-input.directive';
 
 @Component({
   selector: 'app-repairs',
-  imports: [EditarPrecio, DateHolidaysDirective, BajaTrabajo, FormsModule, RouterLink, DatePipe, CopCurrencyPipe, Time12Pipe, StatusBadge, PaymentMethodSelector, PaymentEditModal, ClientFormModal, FieldError, FormValidation, MoneyInput, Pagination, SelectDropdown, DatePickerDialog],
+  imports: [EditarArreglo, DateHolidaysDirective, BajaTrabajo, FormsModule, RouterLink, DatePipe, CopCurrencyPipe, Time12Pipe, StatusBadge, PaymentMethodSelector, PaymentEditModal, ClientFormModal, FieldError, FormValidation, MoneyInput, Pagination, SelectDropdown, DatePickerDialog],
   templateUrl: './repairs.html',
   styleUrl: './repairs.css',
   host: {
@@ -111,6 +111,7 @@ export class Repairs implements OnDestroy {
   protected readonly inicialesCliente = inicialesCliente;
   protected aplicarBaja(id:number):void { this.repairService.reflejarBaja(id); }
   protected readonly access = inject(AuthService);
+  protected puedeEditarDatos():boolean {const u=this.access.user?.();return this.access.canManage('arreglos')&&(u?.nombre_rol==='Superadministrador'||!!u?.permisos?.includes('arreglos:editar'));}
   private readonly repairService = inject(RepairService);
   private readonly clientService = inject(ClientService);
   private readonly paymentService = inject(PaymentService);
@@ -317,8 +318,14 @@ export class Repairs implements OnDestroy {
   protected readonly paymentMethod = signal<PaymentMethod | null>(DEFAULT_PAYMENT_METHOD);
   protected readonly savingPayment = signal(false);
 
+  protected canRegisterPayment(repair: Repair): boolean {
+    return this.access.canManage('arreglos') && !repair.estadoVisible &&
+      ['pendiente', 'en_proceso', 'listo', 'entregado'].includes(repair.status) &&
+      repair.saldoConocido && repair.balance > 0;
+  }
+
   protected openPayment(repair: Repair): void {
-    if (repair.status === 'pendiente') return;
+    if (!this.canRegisterPayment(repair)) return;
     this.paymentRepair.set(repair);
     this.paymentAmount.set('');
     this.paymentMethod.set(DEFAULT_PAYMENT_METHOD);
@@ -361,7 +368,7 @@ export class Repairs implements OnDestroy {
       this.toast.success(
         remaining > 0
           ? `Pago de $${amount.toLocaleString('es-CO')} registrado en ${repair.code}. Saldo: $${remaining.toLocaleString('es-CO')}.`
-          : repair.status === 'entregado' ? `${repair.code} quedó pagado por completo.` : `${repair.code} quedó pagado y entregado.`,
+          : ['pendiente', 'entregado'].includes(repair.status) ? `${repair.code} quedó pagado por completo.` : `${repair.code} quedó pagado y entregado.`,
       );
       this.paymentRepair.set(null);
     } catch (err) {

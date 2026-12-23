@@ -53,8 +53,9 @@ export class EditarPrecio {
   readonly aplicado = output<void>();
   protected readonly permitido = computed(() => {
     const rol = this.auth.user?.()?.nombre_rol;
-    return this.activo() && (rol === 'Administrador' || rol === 'Superadministrador')
-      && this.auth.canManage(this.tipo() === 'arreglo' ? 'arreglos' : 'pedidos');
+    return this.activo() && (this.tipo()==='arreglo'
+      ? this.auth.canManage('arreglos') && (rol==='Superadministrador' || !!this.auth.user?.()?.permisos?.includes('arreglos:editar'))
+      : this.auth.canManage('pedidos') && (rol==='Superadministrador'||!!this.auth.user?.()?.permisos?.includes('pedidos:editar')));
   });
   protected readonly abierto = signal(false);
   protected readonly guardando = signal(false);

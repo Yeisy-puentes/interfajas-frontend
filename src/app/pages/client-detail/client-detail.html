@@ -120,12 +120,15 @@
             <button type="button" class="btn btn--sm btn--outline" (click)="cargarArreglosActivos()">Reintentar</button>
           } @else {
           @for (r of arreglosActivosVisibles(); track r.id) {
+            <div class="active-work__edit-row">
             <button type="button" class="active-work__row" (click)="abrirArregloDesdeResumen(r)">
               <span class="active-work__detail"><strong>{{ r.code }}</strong> <span>{{ r.description || 'Arreglo' }}</span>
                 <small>{{ r.deliveryDate ? (fromDateKey(r.deliveryDate) | date: 'd MMM y') : 'Sin fecha prevista' }}@if (r.deliveryTime) { · {{ r.deliveryTime | time12 }}}</small>
               </span>
               <app-status-badge [status]="r.status" />
             </button>
+            <app-editar-arreglo [repair]="r" [compacto]="true" />
+            </div>
           } @empty { <p class="active-work__empty">No hay arreglos activos.</p> }
           @if (totalArreglosActivos() > 5) {
             <app-pagination [total]="totalArreglosActivos()" [pageSize]="5" [page]="paginaArreglosActivos()" (pageChange)="cargarArreglosActivos($event)" />
@@ -142,7 +145,8 @@
               <button type="button" class="btn btn--sm btn--outline" (click)="cargarPedidosActivos(paginaPedidosActivos())">Reintentar</button>
             } @else {
               @for (p of pedidosActivos(); track p.id) {
-                <a class="active-work__row" [routerLink]="['/clientes', client.id, 'pedidos']" [queryParams]="{ pedido: p.id }">
+                <div class="active-work__edit-row">
+                                <a class="active-work__row" [routerLink]="['/clientes', client.id, 'pedidos']" [queryParams]="{ pedido: p.id }">
                   <span class="active-work__detail"><strong>#{{ p.numero }}</strong> <span>{{ p.producto || 'Pedido' }}</span>
                     <small>{{ p.modalidad === 'a_medida' ? 'A medida · ' : '' }}{{ p.prevista ? (fromDateKey(p.prevista) | date: 'd MMM y') : 'Sin fecha prevista' }}@if (p.hora) { · {{ p.hora | time12 }}}</small>
                   </span>
@@ -152,6 +156,8 @@
                     <app-status-badge [status]="estadoPedido[p.estado]" />
                   }
                 </a>
+                <app-editar-pedido [id]="p.id" [cliente]="client.id" [numero]="p.numero" [estado]="p.estado" [compacto]="true" (aplicado)="pedidoEditado()" />
+                </div>
               } @empty { <p class="active-work__empty">No hay pedidos activos.</p> }
             }
             <app-pagination [total]="totalPedidosActivos()" [pageSize]="tamanoPedidosActivos()" [elegirTamano]="true"
@@ -284,6 +290,17 @@
                 }
                 @if (canRegisterPayment(repair)) {
                   <app-repair-payment-panel [balance]="repair.balance">
+                    @if (repair.status === 'pendiente') {
+                      <div payment-extra class="field">
+                        <label [attr.for]="'repair-payment-amount-' + repair.id">Monto a abonar</label>
+                        <div class="u-flex u-gap-2">
+                          <input [id]="'repair-payment-amount-' + repair.id" class="input" type="text" inputmode="decimal"
+                            [value]="pendingPaymentAmount()" (input)="pendingPaymentAmount.set($any($event.target).value)">
+                          <button type="button" class="btn btn--outline" (click)="pendingPaymentAmount.set(repair.balance.toLocaleString('es-CO'))">Pagar todo</button>
+                        </div>
+                        <p class="u-text-sm u-text-muted">El arreglo seguirá Pendiente después del pago.</p>
+                      </div>
+                    }
                     <app-payment-method-selector payment-method [(value)]="paymentMethod" />
                     <div payment-actions class="payment-buttons">
                       @if (repair.status !== 'entregado') {
@@ -291,14 +308,13 @@
                       }
                       <button type="button" class="btn btn--green" [disabled]="busy()" (click)="registerPayment(repair)">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                        Registrar pago
+                        {{ repair.status === 'pendiente' ? 'Registrar abono' : 'Registrar pago' }}
                       </button>
                     </div>
                   </app-repair-payment-panel>
                 }
 
-                <app-editar-precio tipo="arreglo" [referencia]="repair.id" [actual]="repair.cost"
-  [activo]="!repair.estadoVisible && !repair.fechaRealEntrega && (repair.status === 'pendiente' || repair.status === 'en_proceso' || repair.status === 'listo')" (aplicado)="refrescarPrecio(repair.id)" />
+                <app-editar-arreglo [repair]="repair" />
                 <div class="payments-history u-mt-4">
                   <h5 class="u-text-sm u-font-semibold u-mb-2 payment-box__label">Pagos registrados</h5>
                   @for (payment of payments(); track payment.id) {

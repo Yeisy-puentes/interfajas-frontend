@@ -33,10 +33,11 @@ describe('Historial de arreglos: pagos posteriores a la entrega', () => {
     });
     const ask = vi.fn().mockResolvedValue(true);
     const success = vi.fn();
-    const create = vi.fn(async () => {
-      repairs.set([{ ...repair, balance: 0, paid: 15000 }]);
+    let paymentId = 19;
+    const create = vi.fn(async (_id: number, amount: number, _method: string) => {
+      repairs.update(([current]) => [{ ...current, balance: current.balance - amount, paid: current.paid + amount }]);
       cambios.update(n=>n+1);
-      return { id: 20, repairId: 8, amount: 10000 };
+      return { id: ++paymentId, repairId: 8, amount };
     });
     const get = vi.fn((url: string) => of(url.includes('/pedidos-productos/') ? {
       total: 1, pagina: 1, pedidos: [
@@ -126,8 +127,31 @@ describe('Historial de arreglos: pagos posteriores a la entrega', () => {
     });
   });
 
+  it('registra dos abonos desde el historial sin sacar el arreglo de Pendiente', async () => {
+    const { fixture, repairs, ask, create } = await setup({ status: 'pendiente', fechaRealEntrega: undefined });
+    for (const [text, amount, balance] of [['3.000', 3000, 7000], ['2.000', 2000, 5000]] as const) {
+      fixture.detectChanges();
+      const root = fixture.nativeElement as HTMLElement;
+      const input = await vi.waitFor(() => {
+        fixture.detectChanges();
+        const field = root.querySelector<HTMLInputElement>('#repair-payment-amount-8');
+        expect(field, root.textContent?.trim().slice(-700)).not.toBeNull();
+        return field!;
+      });
+      input.value = text;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      const button = [...root.querySelectorAll('button')].find(x => x.textContent?.trim() === 'Registrar abono')!;
+      button.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(create).toHaveBeenLastCalledWith(8, amount, DEFAULT_PAYMENT_METHOD);
+      expect(ask).toHaveBeenLastCalledWith(expect.objectContaining({ confirmLabel: 'Registrar abono' }));
+      expect(repairs()[0]).toMatchObject({ status: 'pendiente', balance, fechaRealEntrega: undefined });
+    }
+    expect(create).toHaveBeenCalledTimes(2);
+  });
+
   it.each([
-    ['pendiente', { status: 'pendiente' }, true],
     ['sin saldo', { balance: 0 }, true],
     ['por conciliar', { saldoConocido: false }, true],
     ['archivado', { estadoVisible: 'Archivado' }, true],

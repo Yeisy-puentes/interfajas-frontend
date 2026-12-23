@@ -1,5 +1,6 @@
+import { EditarPedido } from '../../shared/components/editar-pedido/editar-pedido';
+import { EditarArreglo } from '../../shared/components/editar-arreglo/editar-arreglo';
 import { preferenciaTamanoPagina } from '../../core/utils/tamano-pagina';
-import { EditarPrecio } from '../../shared/components/editar-precio/editar-precio';
 import { inicialesCliente } from '../../core/utils/iniciales-cliente';
 import { DateHolidaysDirective } from '../../shared/components/date-picker-dialog/date-holidays.directive';
 import { HistorialCompras } from '../../shared/components/historial-compras/historial-compras';
@@ -42,7 +43,7 @@ type PedidosActivosResponse = { pedidos: PedidoActivo[]; total: number; pagina: 
 
 @Component({
   selector: 'app-client-detail',
-  imports: [EditarPrecio, DateHolidaysDirective, HistorialCompras, RepairPaymentPanel, BajaTrabajo, RouterLink, DatePipe, CopCurrencyPipe, Time12Pipe, StatusBadge, PaymentMethodSelector, PaymentEditModal, ClientFormModal, NewRepairModal, Pagination],
+  imports: [EditarArreglo, EditarPedido, DateHolidaysDirective, HistorialCompras, RepairPaymentPanel, BajaTrabajo, RouterLink, DatePipe, CopCurrencyPipe, Time12Pipe, StatusBadge, PaymentMethodSelector, PaymentEditModal, ClientFormModal, NewRepairModal, Pagination],
   templateUrl: './client-detail.html',
   styleUrl: './client-detail.css',
 })
@@ -109,6 +110,10 @@ export class ClientDetail implements OnInit {
   protected readonly estadoPedido = ORDER_STATUS;
   private solicitudPedidos = 0;
 
+  protected pedidoEditado():void {
+    void this.cargarPedidosActivos(this.paginaPedidosActivos());
+    this.compras()?.recargarEdicion();
+  }
   protected async cargarPedidosActivos(pagina = 1): Promise<void> {
     if (!this.access.canView('pedidos') || !this.http) return;
     const solicitud = ++this.solicitudPedidos;
@@ -335,6 +340,7 @@ export class ClientDetail implements OnInit {
   protected readonly expandedId = signal<number | null>(null);
   protected readonly payments = signal<Payment[]>([]);
   protected readonly paymentMethod = signal<PaymentMethod | null>(DEFAULT_PAYMENT_METHOD);
+  protected readonly pendingPaymentAmount = signal('');
   protected readonly busy = signal(false);
 
   protected toggleExpanded(repair: Repair): void {
@@ -347,6 +353,7 @@ export class ClientDetail implements OnInit {
 
   private async expand(repair: Repair): Promise<void> {
     this.expandedId.set(repair.id);
+    this.pendingPaymentAmount.set('');
     this.paymentMethod.set(DEFAULT_PAYMENT_METHOD);
     this.payments.set([]);
     try {
@@ -384,7 +391,7 @@ export class ClientDetail implements OnInit {
 
   protected canRegisterPayment(repair: Repair): boolean {
     return this.access.canManage('arreglos') && !repair.estadoVisible &&
-      ['en_proceso', 'listo', 'entregado'].includes(repair.status) &&
+      ['pendiente', 'en_proceso', 'listo', 'entregado'].includes(repair.status) &&
       repair.saldoConocido && repair.balance > 0;
   }
 
@@ -405,7 +412,7 @@ export class ClientDetail implements OnInit {
     }
   }
 
-  /** Saldar el arreglo registra la entrega solo si aún no se había entregado. */
+  /** Cobrar un arreglo pendiente no registra su entrega. */
   protected async registerPayment(repair: Repair): Promise<void> {
     if (this.busy() || !this.canRegisterPayment(repair)) return;
     const method = this.paymentMethod();
@@ -413,15 +420,20 @@ export class ClientDetail implements OnInit {
       this.toast.error('Selecciona el método de pago.');
       return;
     }
-    const alreadyDelivered = repair.status === 'entregado';
-    const amount = repair.balance;
+    const pending = repair.status === 'pendiente';
+    const amount = pending ? Number(this.pendingPaymentAmount().replace(/[.]/g, '').replace(',', '.')) : repair.balance;
+    if (!Number.isFinite(amount) || amount <= 0 || amount > repair.balance) {
+      this.toast.error('Ingresa un monto mayor a cero que no supere el saldo.');
+      return;
+    }
+    const delivers = !pending && repair.status !== 'entregado';
     const methodLabel = PAYMENT_METHODS.find((m) => m.value === method)?.label ?? method;
     const ok = await this.confirm.ask({
       title: 'Registrar pago',
-      message: alreadyDelivered
-        ? `¿Registrar el saldo de $${amount.toLocaleString('es-CO')} en ${methodLabel}?`
+      message: !delivers
+        ? `¿Registrar el pago de $${amount.toLocaleString('es-CO')} en ${methodLabel}?`
         : `¿Registrar el saldo de $${amount.toLocaleString('es-CO')} en ${methodLabel} y marcar el arreglo como entregado?`,
-      confirmLabel: alreadyDelivered ? 'Registrar pago' : 'Registrar y entregar',
+      confirmLabel: delivers ? 'Registrar y entregar' : pending ? 'Registrar abono' : 'Registrar pago',
       tone: 'warning',
     });
     if (!ok || this.busy()) return;
@@ -430,9 +442,10 @@ export class ClientDetail implements OnInit {
       const payment = await this.paymentService.create(repair.id, amount, method);
       if (this.expandedId() === repair.id) {
         this.payments.update((list) => [...list.filter(p => p.id !== payment.id), payment]);
+        this.pendingPaymentAmount.set('');
         this.paymentMethod.set(DEFAULT_PAYMENT_METHOD);
       }
-      this.toast.success(alreadyDelivered
+      this.toast.success(!delivers
         ? `Pago registrado para ${repair.code}.`
         : `Pago registrado. ${repair.code} quedó entregado.`);
     } catch (err) {

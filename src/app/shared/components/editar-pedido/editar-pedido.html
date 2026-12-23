@@ -1,0 +1,26 @@
+@if(permitido()){
+ <button type="button" class="btn btn--outline editar-trigger precio-trigger" [class.btn--icon]="compacto()"
+   [attr.aria-label]="'Editar pedido #'+numero()" [title]="'Editar pedido #'+numero()" aria-haspopup="dialog"
+   (click)="$event.stopPropagation(); abrir()">
+   <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 5 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z"/></svg>
+   @if(!compacto()){Editar pedido}
+ </button>
+ <dialog #editor class="editar-modal" [attr.aria-label]="'Editar pedido #'+numero()" (cancel)="cancelar($event)" (keydown.escape)="$event.stopPropagation()">
+  <form class="editar-panel" (ngSubmit)="guardar()" (click)="$event.stopPropagation()">
+   <header><div><h3>Editar pedido #{{numero()}}</h3><p>{{dato()?.producto}}</p></div><button type="button" class="btn btn--ghost btn--icon" aria-label="Cerrar" [disabled]="guardando()" (click)="cerrar()">×</button></header>
+   @if(cargando()){<p role="status">Cargando pedido…</p>}
+   @if(dato();as p){
+    <label class="field"><span>Observaciones / detalles del pedido</span><textarea class="textarea" name="nota" rows="4" maxlength="12000" [(ngModel)]="nota" [disabled]="guardando()"></textarea></label>
+    <div class="editar-grid">
+     <label class="field"><span>Fecha prevista</span><input type="date" class="input" name="fecha" [(ngModel)]="fecha" [disabled]="guardando()"/></label>
+     <label class="field"><span>Hora prevista</span><input type="time" class="input" name="hora" [(ngModel)]="hora" [disabled]="guardando()"/></label>
+    </div>
+    <label class="field"><span>Precio por unidad ($)</span><input class="input" name="precio" inputmode="decimal" [(ngModel)]="precio" [disabled]="guardando()" placeholder="Ingresa el valor"/><small>{{p.cantidad}} unidades · descuento {{+(p.descuento||0) | cop}}</small></label>
+    <div class="editar-resumen"><div><small>Abonado</small><strong>{{+p.pagado | cop}}</strong></div><div><small>Subtotal</small><strong>{{total===null?'—':(total | cop)}}</strong></div><div><small>Nuevo saldo</small><strong>{{saldo!==null&&saldo>=0?(saldo | cop):'—'}}</strong></div></div>
+    <p class="u-text-sm u-text-muted">No se cambian el inventario, los productos, las cantidades, los descuentos ni los pagos.</p>
+   }
+   @if(error()){<p class="editar-error" role="alert">{{error()}}</p>}
+   <footer><button class="btn btn--outline" type="button" [disabled]="guardando()" (click)="cerrar()">Cancelar</button><button class="btn btn--primary" type="submit" [disabled]="!dato()||guardando()||cargando()">{{guardando()?'Guardando…':'Guardar cambios'}}</button></footer>
+  </form>
+ </dialog>
+}

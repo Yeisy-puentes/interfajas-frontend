@@ -1,3 +1,5 @@
+import { EditarPedido } from '../../shared/components/editar-pedido/editar-pedido';
+import { EditarArreglo } from '../../shared/components/editar-arreglo/editar-arreglo';
 import { marcaDiaNoLaborable, type MarcaDiaNoLaborable } from '../../core/utils/calendario-colombia';
 import { DateHolidaysDirective } from '../../shared/components/date-picker-dialog/date-holidays.directive';
 import { HttpClient } from '@angular/common/http';
@@ -65,7 +67,7 @@ const EVENT_LABELS: Record<AgendaStatus | 'recordatorio', [string, string]> = {
 
 @Component({
   selector: 'app-agenda',
-  imports: [DateHolidaysDirective, RouterLink, FormsModule, CurrencyPipe, DatePipe, TitleCasePipe, CopCurrencyPipe, Time12Pipe, FieldError, FormValidation, WeekView, SelectDropdown],
+  imports: [EditarArreglo, EditarPedido, DateHolidaysDirective, RouterLink, FormsModule, CurrencyPipe, DatePipe, TitleCasePipe, CopCurrencyPipe, Time12Pipe, FieldError, FormValidation, WeekView, SelectDropdown],
   templateUrl: './agenda.html',
   // agenda.touch.css: ajustes para teléfonos y tabletas (aparte por el límite de tamaño por hoja de estilos).
   styleUrls: ['./agenda.css', './agenda.touch.css'],
@@ -73,6 +75,8 @@ const EVENT_LABELS: Record<AgendaStatus | 'recordatorio', [string, string]> = {
 export class Agenda implements OnInit {
   protected readonly access = inject(AuthService);
   private readonly http = inject(HttpClient);
+  private readonly revisionPedidos=signal(0);
+  protected pedidoEditado():void {this.panelEntrega.set(null);this.revisionPedidos.update(x=>x+1);}
   private readonly arreglosAgenda = signal<Repair[]>([]);
   private readonly entregasConFicha = signal<AgendaEntrega[]>([]);
   protected readonly cargandoEntregas = signal(false);
@@ -142,6 +146,8 @@ export class Agenda implements OnInit {
   constructor() {
     effect((onCleanup) => {
       const params = this.rangoEntregas();
+      this.repairService.cambios();
+      this.revisionPedidos();
       this.arreglosAgenda.set([]);
       this.entregasConFicha.set([]);
       this.cargandoEntregas.set(true);

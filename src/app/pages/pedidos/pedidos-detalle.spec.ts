@@ -8,7 +8,7 @@ import { expect, it } from 'vitest';
 import { Pedidos } from './pedidos';
 
 it('abre un panel lateral con el precio en las acciones inferiores solo para un pedido activo', () => {
-  const user=signal({sub:1,nombre_rol:'Administrador',preferenciasPaginacion:{pedidos:20}});
+  const user=signal({sub:1,nombre_rol:'Administrador',permisos:['pedidos:gestionar','pedidos:editar'],preferenciasPaginacion:{pedidos:20}});
   TestBed.configureTestingModule({ providers:[
     provideRouter([]),provideHttpClient(),provideHttpClientTesting(),
     {provide:AuthService,useValue:{canManage:()=>true,canView:()=>true,user,guardarTamanoPagina:async (_vista:string,n:number)=>{user.update(x=>({...x,preferenciasPaginacion:{pedidos:n}}));return true;}}},

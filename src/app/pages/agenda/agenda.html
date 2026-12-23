@@ -235,7 +235,8 @@
                       </div>
                     }
 
-                    @if (repair.status === 'pendiente' || repair.status === 'en_proceso') {
+                    <app-editar-arreglo [repair]="repair" />
+                                        @if (repair.status === 'pendiente' || repair.status === 'en_proceso') {
                       <div class="repair-card__actions">
                         @if (repair.status === 'pendiente') {
                           @if (access.canManage('arreglos')) { <button type="button" class="repair-card__btn repair-card__btn--blue" [disabled]="changingId() === repair.id" (click)="changeStatus(repair, 'en_proceso')">
@@ -307,7 +308,7 @@
                       <div class="repair-card__field"><span class="repair-card__field-label">Observaciones del producto</span><p class="repair-card__text entrega-nota">{{d.observaciones?.trim() || 'Sin observaciones registradas.'}}</p></div>
                     }
                     @if(access.canView('pedidos') && event.item.pedidoId){
-                      <div class="repair-card__actions"><a class="btn btn--outline btn--sm" [routerLink]="['/clientes',event.item.clienteId,'pedidos']" [queryParams]="{pedido:event.item.pedidoId}">Abrir pedido completo</a></div>
+                      <div class="repair-card__actions"><app-editar-pedido [id]="event.item.pedidoId" [cliente]="event.item.clienteId" [numero]="event.item.id" [estado]="event.item.estado" (aplicado)="pedidoEditado()" /><a class="btn btn--outline btn--sm" [routerLink]="['/clientes',event.item.clienteId,'pedidos']" [queryParams]="{pedido:event.item.pedidoId}">Abrir pedido completo</a></div>
                     }
                   }
                 </section>

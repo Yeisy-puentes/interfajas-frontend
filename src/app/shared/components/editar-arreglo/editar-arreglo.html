@@ -1,0 +1,30 @@
+@if(permitido()){
+  <button type="button" class="btn btn--outline editar-trigger" [class.btn--icon]="compacto()"
+    [attr.aria-label]="'Editar arreglo '+repair().code" [title]="'Editar arreglo '+repair().code"
+    aria-haspopup="dialog" (click)="$event.stopPropagation(); abrir()">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m15 5 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z"/></svg>
+    @if(!compacto()){Editar arreglo}
+  </button>
+  <dialog #editor class="editar-modal" [attr.aria-label]="'Editar arreglo '+repair().code" (cancel)="cancelar($event)" (keydown.escape)="$event.stopPropagation()">
+    <form class="editar-panel" (ngSubmit)="guardar()" (click)="$event.stopPropagation()">
+      <header><div><h3>Editar arreglo {{repair().code}}</h3><p>{{repair().clientName}}</p></div>
+        <button class="btn btn--ghost btn--icon" aria-label="Cerrar" type="button" [disabled]="guardando()" (click)="cerrar()">×</button></header>
+      @if(cargando()){<p role="status">Cargando arreglo…</p>}
+      @if(original(); as o){
+        <label class="field"><span>Descripción del arreglo</span><textarea class="textarea" rows="4" name="descripcion" [(ngModel)]="descripcion" maxlength="12000" [disabled]="guardando()"></textarea></label>
+        <div class="editar-grid">
+          <label class="field"><span>Fecha estimada de entrega</span><input type="date" class="input" name="fecha" [(ngModel)]="fecha" [disabled]="guardando()" /></label>
+          <label class="field"><span>Hora estimada de entrega</span><input type="time" class="input" name="hora" [(ngModel)]="hora" [disabled]="guardando()" /></label>
+        </div>
+        <label class="field"><span>Precio total ($)</span><input class="input" name="precio" inputmode="decimal" [(ngModel)]="precio" [readonly]="!precioPermitido()" [disabled]="guardando()" placeholder="Ingresa el valor" />
+          @if(!precioPermitido()){<small>Tu rol no tiene permiso para modificar el precio.</small>}
+        </label>
+        <div class="editar-resumen"><div><small>Abonado</small><strong>{{pagado() | cop}}</strong></div><div><small>Nuevo saldo</small><strong>{{nuevoSaldo!==null&&nuevoSaldo>=0 ? (nuevoSaldo | cop) : '—'}}</strong></div></div>
+        <p class="u-text-sm u-text-muted">Los abonos, el cliente y el estado del arreglo no se modifican.</p>
+      }
+      @if(error()){<p class="editar-error" role="alert">{{error()}}</p>}
+      <footer><button type="button" class="btn btn--outline" [disabled]="guardando()" (click)="cerrar()">Cancelar</button>
+       <button type="submit" class="btn btn--primary" [disabled]="!original()||guardando()||cargando()">{{guardando()?'Guardando…':'Guardar cambios'}}</button></footer>
+    </form>
+  </dialog>
+}

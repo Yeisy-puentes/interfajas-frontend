@@ -331,3 +331,5 @@
 .history-accordion__body { border-top:1px solid var(--color-slate-200); }
 .history-accordion__body[hidden] { display:none; }
 .history-accordion__body > app-historial-compras { display:block; }
+
+.active-work__edit-row{display:flex;align-items:center;gap:.25rem;min-width:0}.active-work__edit-row>.active-work__row{min-width:0;flex:1}.active-work__edit-row app-editar-arreglo{flex:none}

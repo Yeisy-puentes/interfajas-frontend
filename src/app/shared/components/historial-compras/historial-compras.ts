@@ -1,3 +1,4 @@
+import { EditarPedido } from '../editar-pedido/editar-pedido';
 import { Paginacion } from '../../../core/models/paginacion.model';
 import { preferenciaTamanoPagina } from '../../../core/utils/tamano-pagina';
 import { EncabezadoHistorial } from '../encabezado-historial/encabezado-historial';
@@ -38,7 +39,7 @@ function centavos(valor:string):bigint|null{
 }
 const decimal=(n:bigint)=>String(n/100n)+'.'+String(n%100n).padStart(2,'0');
 
-@Component({selector:'app-historial-compras',imports:[EncabezadoHistorial,DateHolidaysDirective, CurrencyPipe,DatePipe,RouterLink,Pagination,NgTemplateOutlet,Time12Pipe,SelectWithSearch,PaymentMethodSelector],templateUrl:'./historial-compras.html',styleUrl:'./historial-compras.css'})
+@Component({selector:'app-historial-compras',imports:[EditarPedido,EncabezadoHistorial,DateHolidaysDirective, CurrencyPipe,DatePipe,RouterLink,Pagination,NgTemplateOutlet,Time12Pipe,SelectWithSearch,PaymentMethodSelector],templateUrl:'./historial-compras.html',styleUrl:'./historial-compras.css'})
 export class HistorialCompras{
  readonly mostrarEncabezado = input(true);
  readonly detalleAbierto = input(true);
@@ -88,8 +89,6 @@ export class HistorialCompras{
  protected readonly ocupado=signal(false);
  protected readonly cargando=signal(false);
  protected readonly nueva=signal(false);
- // Oculto por ahora; los pedidos históricos siguen disponibles en Gestión de pedidos.
- protected readonly mostrarPedidosSinDocumento=false;
  protected readonly vincular=signal<string|null>(null);
  protected get fechaHoy(){return hoyColombia();}
  protected readonly borrador=signal<Borrador[]>([]);
@@ -159,6 +158,7 @@ export class HistorialCompras{
   (tipo==='documentos'?this.paginaDocumentos:tipo==='confecciones'?this.paginaConfecciones:this.paginaAnteriores).set(pagina);
   void this.cargar();
  }
+ recargarEdicion():void {void this.cargar();}
  protected async cargar(id=this.cliente(),abierto=this.detalleAbierto()){
   const sec=++this.consulta;
   const params:Record<string,string|number>=abierto?{paginaDocumentos:this.paginaDocumentos(),paginaAnteriores:this.paginaAnteriores(),paginaConfecciones:this.paginaConfecciones(),porPagina:this.pageSize()}:{soloResumen:'1'};

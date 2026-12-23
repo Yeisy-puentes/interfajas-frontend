@@ -159,11 +159,12 @@
               <td class="cell-actions text-right">
                 <div class="row-actions">
                   @if (repair.balance > 0) {
-                    @if (!repair.estadoVisible && repair.status !== 'dado_de_baja' && access.canManage('arreglos')) { <button class="btn btn--icon btn--ghost btn-pay" [class.is-debt]="hasDebt(repair)" title="Registrar pago" type="button" (click)="openPayment(repair)">
+                    @if (canRegisterPayment(repair)) { <button class="btn btn--icon btn--ghost btn-pay" [class.is-debt]="hasDebt(repair)" title="Registrar pago" type="button" (click)="openPayment(repair)">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                     </button> }
                   }
-                  @if (repair.status !== 'dado_de_baja' && access.canManage('arreglos')) { <button class="btn btn--icon btn--ghost" title="Editar" type="button" (click)="openEditRepair(repair)">
+                  <app-editar-arreglo [repair]="repair" [compacto]="true" />
+                  @if (repair.status === 'entregado' && puedeEditarDatos()) { <button class="btn btn--icon btn--ghost" title="Editar datos" type="button" (click)="openEditRepair(repair)">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>
                   </button> }
                   @if (repair.status !== 'dado_de_baja' && access.canManage('arreglos')) { <button class="btn btn--icon btn--ghost" title="Eliminar" type="button" (click)="deleteRepair(repair)">
@@ -291,21 +292,20 @@
     </div>
 
     <footer class="drawer__footer">
-      <app-editar-precio tipo="arreglo" [referencia]="repair.id" [actual]="repair.cost"
-  [activo]="!repair.estadoVisible && !repair.fechaRealEntrega && (repair.status === 'pendiente' || repair.status === 'en_proceso' || repair.status === 'listo')" (aplicado)="refrescarPrecio(repair.id)" />
+      <app-editar-arreglo [repair]="repair" />
       @if (access.canManage('arreglos') && !repair.estadoVisible && repair.status !== 'entregado' && repair.status !== 'dado_de_baja') {
         <app-baja-trabajo tipo="arreglo" [referencia]="repair.id" (aplicado)="aplicarBaja(repair.id)" />
       }
 
       @if (repair.balance > 0) {
-        @if (!repair.estadoVisible && repair.status !== 'dado_de_baja' && repair.status !== 'pendiente' && access.canManage('arreglos')) { <button type="button" class="btn btn--primary u-flex-1" (click)="openPayment(repair)">
+        @if (canRegisterPayment(repair)) { <button type="button" class="btn btn--primary u-flex-1" (click)="openPayment(repair)">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
           Registrar pago
         </button> }
       }
-      @if (repair.status !== 'dado_de_baja' && access.canManage('arreglos')) { <button type="button" class="btn btn--outline btn--outline-thin u-flex-1" (click)="openEditRepair(repair)">
+      @if (repair.status !== 'dado_de_baja' && puedeEditarDatos()) { <button type="button" class="btn btn--outline btn--outline-thin u-flex-1" (click)="openEditRepair(repair)">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>
-        Editar
+        Más opciones
       </button> }
     </footer>
   </aside>
@@ -391,7 +391,9 @@
         </div>
 
         <div class="field">
-          @if (repair.status !== 'entregado') {
+          @if (repair.status === 'pendiente') {
+            <p class="u-text-sm u-text-muted">El arreglo seguirá Pendiente incluso si pagas todo el saldo.</p>
+          } @else if (repair.status !== 'entregado') {
             <p class="u-text-sm u-text-muted">Al pagar todo el saldo, el arreglo quedará entregado.</p>
           }
           <label>Método de pago</label>

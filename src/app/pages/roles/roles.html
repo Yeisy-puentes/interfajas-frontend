@@ -25,6 +25,14 @@
               @if (screen.editable) { <option value="gestionar">Ver y gestionar</option> }
             </select>
           </label>
+          @if(screen.edicionEditable) {
+            <label class="permission">
+              <span>Editar {{screen.nombre.toLowerCase()}} y precios</span>
+              <input type="checkbox" [attr.aria-label]="'Editar '+screen.nombre.toLowerCase()+' y precios'" [ngModelOptions]="{standalone:true}"
+                [disabled]="level(screen.clave)!=='gestionar'" [ngModel]="permissions().includes(screen.clave+':editar')" (ngModelChange)="setEdicion(screen.clave,$event)" />
+            </label>
+            <p class="hint">Permite modificar el trabajo y su precio sin alterar los abonos registrados.</p>
+          }
         }
       </fieldset>
       <p class="hint">Cada pantalla puede mostrar datos relacionados necesarios para su funcionamiento. Gestionar Arreglos incluye sus pagos. Usuarios y Roles son exclusivos del superadministrador.</p>

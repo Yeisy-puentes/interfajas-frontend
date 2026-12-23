@@ -67,6 +67,20 @@ describe('Roles y permisos', () => {
     c.begin({...rol,nombre_rol:'Administrador'});
     expect(c.fixedName()).toBe(true);
   });
+  it('habilita inicialmente la edición al gestionar, permite retirarla y no amplía otros módulos',async()=>{
+    const c=TestBed.createComponent(Roles).componentInstance;
+    c.screens.set([{clave:'arreglos',nombre:'Arreglos',editable:true,edicionEditable:true},{clave:'pedidos',nombre:'Pedidos',editable:true,edicionEditable:true}]);
+    c.begin();c.update('arreglos','gestionar');
+    expect(c.permissions()).toContain('arreglos:editar');
+    expect(c.permissions()).not.toContain('pedidos:editar');
+    c.setEdicion('arreglos',false);
+    expect(c.permissions()).not.toContain('arreglos:editar');
+    expect(c.permissions()).toContain('arreglos:gestionar');
+    c.update('pedidos','gestionar');
+    expect(c.permissions()).toContain('pedidos:editar');
+    c.update('pedidos','ver');
+    expect(c.permissions()).not.toContain('pedidos:editar');
+  });
   it('consulta permisos vigentes antes de dejar abrir una URL protegida', async () => {
     const router = TestBed.inject(Router);
     const run = () => TestBed.runInInjectionContext(() => livePermissionGuard({data:{screen:'clientes'}} as never,{} as never));

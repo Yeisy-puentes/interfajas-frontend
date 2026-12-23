@@ -77,6 +77,16 @@ export class RepairService {
     return repair;
   }
 
+  async detalleEdicion(id:number):Promise<ApiArreglo> {
+    return firstValueFrom(this.http.get<ApiArreglo>(this.url + '/' + id));
+  }
+
+  async guardarEdicion(id:number, datos:Record<string,unknown>):Promise<Repair> {
+    const repair=mapRepair(await firstValueFrom(this.http.patch<ApiArreglo>(this.url + '/' + id + '/edicion',datos)));
+    this.upsert(repair);
+    return repair;
+  }
+
   /** Actualiza el arreglo. Si pasa a "Listo" el backend envía un correo y lo informa en la respuesta. */
   async update(id: number, data: RepairFormData): Promise<{ repair: Repair; email: EmailNotification | null }> {
     const { valor: _precio, ...body } = await this.toApi(data);

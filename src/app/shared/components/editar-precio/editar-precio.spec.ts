@@ -7,7 +7,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { EditarPrecio } from './editar-precio';
 
 it('oculta la edición a empleados y entregados; el administrador puede guardar el precio unitario', async () => {
-  const user = signal({ nombre_rol:'Empleado' });
+  const user = signal({ nombre_rol:'Empleado', permisos:[] as string[] });
   TestBed.configureTestingModule({ providers:[
     provideHttpClient(), provideHttpClientTesting(), {provide:AuthService,useValue:{user,canManage:()=>true}},
   ] });
@@ -20,7 +20,7 @@ it('oculta la edición a empleados y entregados; el administrador puede guardar 
   fixture.componentRef.setInput('activo',true);
   fixture.detectChanges();
   expect(el.querySelector('button')).toBeNull();
-  user.set({ nombre_rol:'Administrador' });
+  user.set({ nombre_rol:'Administrador',permisos:['pedidos:editar'] });
   fixture.componentRef.setInput('activo',false);
   fixture.detectChanges();
   expect(el.querySelector('button')).toBeNull();

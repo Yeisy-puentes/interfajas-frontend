@@ -1,6 +1,6 @@
 import { preferenciaTamanoPagina } from '../../core/utils/tamano-pagina';
 import { inicialesCliente } from '../../core/utils/iniciales-cliente';
-import { EditarPrecio } from '../../shared/components/editar-precio/editar-precio';
+import { EditarPedido } from '../../shared/components/editar-pedido/editar-pedido';
 import { StatusBadge } from '../../shared/components/status-badge/status-badge';
 import { RepairStatus } from '../../core/models/repair.model';
 import { DateHolidaysDirective } from '../../shared/components/date-picker-dialog/date-holidays.directive';
@@ -24,7 +24,7 @@ type Pago={id:string;monto:string;clase:string;fecha:string|null;metodo:string|n
 type Pedido={id:string;numero:string;cliente_id:number;cliente:string;producto:string;referencia:string;talla:string;modalidad:'talla'|'a_medida'|null;medida:string|null;fecha_medida:string|null;saldo:string|null;cantidad:number;valor:string|null;descuento:string|null;bono:string|null;observaciones:string|null;referido_por:string|null;estado:string;prevista:string|null;hora:string|null;entrega:string|null;pagos:Pago[];ingreso?:string|null;hora_entrega?:string|null;precio_unitario?:string|null;documento_numero?:string|null;documento_tipo?:'factura'|'remision'|null;pagado?:string;toma?:{dimensiones:Record<string,string|number|null>;observaciones:string|null}|null};
 type Producto={id:string;referencia:string;nombre:string;descripcion:string;precio:string|null};
 @Component({
- imports:[EditarPrecio, RouterLink, CurrencyPipe, DatePipe,BajaTrabajo,Time12Pipe,NgTemplateOutlet,DateHolidaysDirective,Pagination,SearchBox,SelectDropdown,StatusBadge],
+ imports:[EditarPedido, RouterLink, CurrencyPipe, DatePipe,BajaTrabajo,Time12Pipe,NgTemplateOutlet,DateHolidaysDirective,Pagination,SearchBox,SelectDropdown,StatusBadge],
  templateUrl:'./pedidos.html',styleUrl:'./pedidos.css',
  host:{'(document:click)':'cerrarMenuEstado()', '(window:resize)':'cerrarMenuEstado()'}
 })

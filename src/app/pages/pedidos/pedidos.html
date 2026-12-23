@@ -71,6 +71,7 @@
                     <td><strong>{{p.pagado | currency:'COP':'$':'1.0-2'}}</strong><div class="u-text-sm u-text-muted">{{p.saldo===null ? 'Saldo por conciliar' : (saldo(p)===0 ? 'Pagado' : 'Saldo '+(saldo(p) | currency:'COP':'$':'1.0-2'))}}</div></td>
                     <td class="text-right" (click)="$event.stopPropagation()">
                       <div class="row-actions">
+                        <app-editar-pedido [id]="p.id" [cliente]="p.cliente_id" [numero]="p.numero" [estado]="p.estado" [compacto]="true" (aplicado)="cargar()" />
                         @if (auth.canManage('pedidos') && puedeMover(p) && (saldo(p)??0)>0) {
                           <button class="btn btn--icon btn--ghost btn-pay" [class.is-debt]="p.estado==='Entregado'" type="button" title="Registrar abono"
                             [attr.aria-label]="'Registrar abono del pedido #'+p.numero" [disabled]="guardando()" (click)="abrirMovimientoFila(p,'abono')">
@@ -144,8 +145,7 @@
       <ng-container [ngTemplateOutlet]="detallePedido" [ngTemplateOutletContext]="{$implicit:p}" />
     </div>
     <footer class="pedido-lateral-pie">
-      <app-editar-precio tipo="pedido" [referencia]="p.id" [actual]="p.precio_unitario" [activo]="puedeEditarPrecio(p)"
-        [etiqueta]="'pedido #'+p.numero" (aplicado)="cargar()" />
+      <app-editar-pedido [id]="p.id" [cliente]="p.cliente_id" [numero]="p.numero" [estado]="p.estado" (aplicado)="cargar()" />
       <a class="btn btn--outline u-flex-1" [routerLink]="['/clientes',p.cliente_id,'pedidos']" [queryParams]="{pedido:p.id}">Abrir pedido completo</a>
     </footer>
   </aside>
@@ -248,8 +248,7 @@
             @if (p.observaciones) { <p class="u-text-sm nota">{{p.observaciones}}</p> }
           }
           @if (id) {
-          <app-editar-precio tipo="pedido" [referencia]="p.id" [actual]="p.precio_unitario"
-            [activo]="puedeEditarPrecio(p)" [etiqueta]="'pedido #'+p.numero" (aplicado)="cargar()" />
+          <app-editar-pedido [id]="p.id" [cliente]="p.cliente_id" [numero]="p.numero" [estado]="p.estado" (aplicado)="cargar()" />
           }
           <h5 class="pedido-lateral-titulo">Abonos y pagos de entrega</h5>
           @for (a of p.pagos; track a.id) {
