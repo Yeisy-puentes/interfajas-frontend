@@ -10,35 +10,34 @@
   white-space: nowrap;
 }
 /* Native dialog retains focus trapping and escape handling. Its layout matches
-   Interfajas' existing right-side detail drawers, not the containing table. */
+   Interfajas' existing centered large editing modals, not the containing table. */
 .editar-modal {
   position: fixed;
-  inset: 0 0 0 auto;
-  margin: 0;
+  inset: 0;
+  margin: auto;
   padding: 0;
   box-sizing: border-box;
-  width: min(29rem, 100vw);
-  max-width: 100vw;
-  height: 100vh;
-  height: 100dvh;
-  max-height: 100dvh;
+  width: min(42rem, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  max-height: 90vh;
+  max-height: 90dvh;
   overflow: hidden;
   color: var(--color-slate-900);
   background: var(--color-white);
   border: 0;
-  border-radius: 0;
+  border-radius: var(--radius-2xl);
   box-shadow: var(--shadow-2xl);
   text-align: left;
 }
-.editar-modal[open] { animation: editar-drawer-in 220ms cubic-bezier(.22,1,.36,1); }
-.editar-modal::backdrop { background: rgba(15,23,42,.25); }
-@keyframes editar-drawer-in { from { transform: translateX(100%); } }
+.editar-modal[open] { animation: editar-modal-in 220ms cubic-bezier(.22,1,.36,1); }
+.editar-modal::backdrop { background: rgba(0,0,0,.5); backdrop-filter: blur(4px); }
+@keyframes editar-modal-in { from { opacity: 0; transform: translateY(.5rem) scale(.98); } }
 @media (prefers-reduced-motion: reduce) { .editar-modal[open] { animation: none; } }
 .editar-panel {
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: 100%;
+  max-height: 90dvh;
   min-width: 0;
   text-align: left;
 }
@@ -48,7 +47,7 @@
   align-items: flex-start;
   flex: none;
   gap: var(--space-3);
-  padding: var(--space-5) var(--space-6);
+  padding: var(--space-6);
   border-bottom: 1px solid var(--color-slate-100);
 }
 .editar-panel header > div { min-width: 0; text-align: left; }
@@ -68,14 +67,14 @@
 }
 .editar-panel header button { flex: 0 0 auto; }
 .editar-body {
-  flex: 1 1 0%;
+  flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
   padding: var(--space-5) var(--space-6) var(--space-6);
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
   text-align: left;
 }
 .editar-body .field {
@@ -113,8 +112,8 @@
 .editar-resumen small { color: var(--color-slate-500); font-size: var(--font-size-xs); }
 .editar-resumen strong { font-size: var(--font-size-base); color: var(--color-slate-800); overflow-wrap: anywhere; }
 .editar-panel footer {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  display: flex;
+  justify-content: flex-end;
   align-items: center;
   flex: none;
   gap: var(--space-3);
@@ -125,7 +124,9 @@
 .editar-panel footer button { min-height: 44px; white-space: normal; }
 .editar-error { padding: .7rem; background: var(--color-red-50, #fee2e2); border-radius: var(--radius-lg); color: var(--color-red-700, #991b1b); }
 @media (max-width: 480px) {
-  .editar-modal { width: 100vw; max-width: 100vw; }
+  .editar-modal { width: calc(100vw - 1rem); max-width: calc(100vw - 1rem); max-height: 94dvh; }
+  .editar-panel { max-height: 94dvh; }
+  .editar-panel footer button { flex: 1 1 0; }
   .editar-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
   .editar-body, .editar-panel header, .editar-panel footer { padding-inline: var(--space-4); }
   .editar-body { gap: var(--space-4); }
