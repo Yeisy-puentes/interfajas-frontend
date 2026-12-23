@@ -350,10 +350,21 @@
 
 .drawer__footer {
   display: flex;
+  flex-wrap: wrap;
+  flex: none;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-6);
   border-top: 1px solid var(--color-slate-100);
 }
+/* Keep payment prominent and reserve a separate row for secondary actions. */
+.drawer__footer > .drawer__pay { flex: 1 1 100%; }
+.drawer__footer > .btn:not(.drawer__pay), .drawer__footer > app-editar-arreglo {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+.drawer__footer > .btn { white-space: normal; min-height: 44px; }
+.drawer__footer > app-editar-arreglo:empty, .drawer__footer > app-baja-trabajo:empty { display: none; }
+.drawer__footer > app-baja-trabajo { flex: 1 1 100%; min-width: 0; }
 
 
 /* ---------------- Celular: la tabla se muestra como tarjetas ---------------- */

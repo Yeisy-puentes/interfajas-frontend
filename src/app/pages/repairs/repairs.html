@@ -292,21 +292,20 @@
     </div>
 
     <footer class="drawer__footer">
-      <app-editar-arreglo [repair]="repair" />
-      @if (access.canManage('arreglos') && !repair.estadoVisible && repair.status !== 'entregado' && repair.status !== 'dado_de_baja') {
-        <app-baja-trabajo tipo="arreglo" [referencia]="repair.id" (aplicado)="aplicarBaja(repair.id)" />
-      }
-
       @if (repair.balance > 0) {
-        @if (canRegisterPayment(repair)) { <button type="button" class="btn btn--primary u-flex-1" (click)="openPayment(repair)">
+        @if (canRegisterPayment(repair)) { <button type="button" class="btn btn--primary drawer__pay" (click)="openPayment(repair)">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
           Registrar pago
         </button> }
       }
+      <app-editar-arreglo class="drawer-edit" [repair]="repair" />
       @if (repair.status !== 'dado_de_baja' && puedeEditarDatos()) { <button type="button" class="btn btn--outline btn--outline-thin u-flex-1" (click)="openEditRepair(repair)">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>
         Más opciones
       </button> }
+      @if (access.canManage('arreglos') && !repair.estadoVisible && repair.status !== 'entregado' && repair.status !== 'dado_de_baja') {
+        <app-baja-trabajo tipo="arreglo" [referencia]="repair.id" (aplicado)="aplicarBaja(repair.id)" />
+      }
     </footer>
   </aside>
 }

@@ -145,7 +145,7 @@
       <ng-container [ngTemplateOutlet]="detallePedido" [ngTemplateOutletContext]="{$implicit:p}" />
     </div>
     <footer class="pedido-lateral-pie">
-      <app-editar-pedido [id]="p.id" [cliente]="p.cliente_id" [numero]="p.numero" [estado]="p.estado" (aplicado)="cargar()" />
+      <app-editar-pedido class="drawer-edit" [id]="p.id" [cliente]="p.cliente_id" [numero]="p.numero" [estado]="p.estado" (aplicado)="cargar()" />
       <a class="btn btn--outline u-flex-1" [routerLink]="['/clientes',p.cliente_id,'pedidos']" [queryParams]="{pedido:p.id}">Abrir pedido completo</a>
     </footer>
   </aside>

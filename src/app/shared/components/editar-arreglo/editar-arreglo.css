@@ -9,6 +9,12 @@
   gap: .45rem;
   white-space: nowrap;
 }
+:host(.drawer-edit) .editar-trigger {
+  width: 100%;
+  min-height: 44px;
+  min-width: 0;
+  white-space: normal;
+}
 /* Native dialog retains focus trapping and escape handling. Its layout matches
    Interfajas' existing centered large editing modals, not the containing table. */
 .editar-modal {
